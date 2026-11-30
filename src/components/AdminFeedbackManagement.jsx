@@ -137,31 +137,16 @@ export default function AdminFeedbackManagement() {
   }
 
   function getStatusBadge(status) {
+    const statusClass = `feedback-status-pill feedback-status-${status || "submitted"}`;
     switch (status) {
       case "resolved":
-        return (
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-            Resolved ✓
-          </span>
-        );
+        return <span className={statusClass}>Resolved ✓</span>;
       case "under_review":
-        return (
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
-            Under Review ⏳
-          </span>
-        );
+        return <span className={statusClass}>Under Review ⏳</span>;
       case "rejected":
-        return (
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700">
-            Rejected ✕
-          </span>
-        );
+        return <span className={statusClass}>Rejected ✕</span>;
       default:
-        return (
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
-            Submitted ✉
-          </span>
-        );
+        return <span className={statusClass}>Submitted ✉</span>;
     }
   }
 
@@ -171,58 +156,57 @@ export default function AdminFeedbackManagement() {
   }
 
   return (
-    <div className="space-y-6">
+    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       {/* ── Summary Statistics Cards ────────────────────────────── */}
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-            <span className="text-xs text-[var(--muted)] uppercase font-semibold">Total Submissions</span>
-            <div className="text-2xl font-black text-[var(--ink)] mt-1">{stats.totalCount}</div>
-            <span className="text-[11px] text-[var(--muted)]">Platform-wide feedback</span>
+        <div className="admin-feedback-stats-grid">
+          <div className="profile-stat-box">
+            <span className="profile-stat-label">Total Submissions</span>
+            <div className="profile-stat-num">{stats.totalCount}</div>
+            <p className="profile-stat-desc">Platform-wide feedback</p>
           </div>
 
-          <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-            <span className="text-xs text-[var(--muted)] uppercase font-semibold">Average Rating</span>
-            <div className="text-2xl font-black text-amber-500 mt-1 flex items-center gap-1">
+          <div className="profile-stat-box">
+            <span className="profile-stat-label">Average Rating</span>
+            <div className="profile-stat-num" style={{ color: "#d97706", display: "flex", alignItems: "center", gap: "4px" }}>
               <span>{stats.averageRating}</span>
-              <span className="text-lg">★</span>
+              <span style={{ fontSize: "20px" }}>★</span>
             </div>
-            <span className="text-[11px] text-[var(--muted)]">Out of 5.0 stars</span>
+            <p className="profile-stat-desc">Out of 5.0 stars</p>
           </div>
 
-          <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-            <span className="text-xs text-[var(--muted)] uppercase font-semibold">Pending Review</span>
-            <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">
+          <div className="profile-stat-box">
+            <span className="profile-stat-label">Pending Review</span>
+            <div className="profile-stat-num" style={{ color: "var(--purple)" }}>
               {(stats.byStatus?.submitted || 0) + (stats.byStatus?.under_review || 0)}
             </div>
-            <span className="text-[11px] text-[var(--muted)]">
+            <p className="profile-stat-desc">
               {stats.byStatus?.submitted || 0} new, {stats.byStatus?.under_review || 0} in review
-            </span>
+            </p>
           </div>
 
-          <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-            <span className="text-xs text-[var(--muted)] uppercase font-semibold">Resolved</span>
-            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+          <div className="profile-stat-box">
+            <span className="profile-stat-label">Resolved</span>
+            <div className="profile-stat-num" style={{ color: "#059669" }}>
               {stats.byStatus?.resolved || 0}
             </div>
-            <span className="text-[11px] text-[var(--muted)]">Closed & resolved tickets</span>
+            <p className="profile-stat-desc">Closed & resolved tickets</p>
           </div>
         </div>
       )}
 
       {/* ── Toolbar & Filters ─────────────────────────────────────── */}
-      <div className="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row gap-3">
+      <div className="admin-feedback-toolbar">
+        <div className="admin-feedback-filters-row">
           {/* Search bar */}
-          <div className="flex-1 relative">
+          <div className="admin-feedback-search">
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by title, message, user name, or email..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
             />
-            <span className="absolute left-3 top-2.5 text-[var(--muted)] pointer-events-none text-sm">
+            <span style={{ position: "absolute", left: "12px", top: "10px", color: "var(--muted)", pointerEvents: "none", fontSize: "14px" }}>
               ⌕
             </span>
           </div>
@@ -231,7 +215,8 @@ export default function AdminFeedbackManagement() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
+            className="admin-feedback-select"
+            aria-label="Filter by status"
           >
             {STATUSES.map((st) => (
               <option key={st.id} value={st.id}>
@@ -244,7 +229,8 @@ export default function AdminFeedbackManagement() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
+            className="admin-feedback-select"
+            aria-label="Filter by category"
           >
             {CATEGORIES.map((cat) => (
               <option key={cat.id} value={cat.id}>
@@ -261,7 +247,8 @@ export default function AdminFeedbackManagement() {
                 setCategoryFilter("all");
                 setStatusFilter("all");
               }}
-              className="button button-secondary text-xs py-2 px-3 rounded-lg"
+              className="button button-small button-secondary"
+              style={{ minHeight: "36px", padding: "0 14px", fontSize: "11px" }}
             >
               Reset
             </button>
@@ -272,14 +259,15 @@ export default function AdminFeedbackManagement() {
       {/* ── Global Alert Banner ─────────────────────────────────── */}
       {alert && (
         <div
-          className={`p-3.5 rounded-lg text-xs font-medium border flex items-center justify-between ${
-            alert.type === "success"
-              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 text-emerald-800 dark:text-emerald-300"
-              : "bg-red-50 dark:bg-red-950/40 border-red-300 text-red-800 dark:text-red-300"
-          }`}
+          className={`feedback-alert ${alert.type === "success" ? "feedback-alert-success" : "feedback-alert-error"}`}
+          style={{ marginBottom: 0 }}
         >
           <span>{alert.type === "success" ? "✓" : "⚠️"} {alert.message}</span>
-          <button type="button" onClick={() => setAlert(null)} className="text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => setAlert(null)}
+            style={{ background: "none", border: "none", cursor: "pointer", fontWeight: "bold" }}
+          >
             ✕
           </button>
         </div>
@@ -287,19 +275,19 @@ export default function AdminFeedbackManagement() {
 
       {/* ── Feedback Items List ─────────────────────────────────── */}
       {isLoading ? (
-        <div className="p-12 text-center text-sm text-[var(--muted)] border border-[var(--line)] bg-[var(--surface)] rounded-xl">
-          Loading feedback tickets...
+        <div className="feedback-auth-box">
+          <p style={{ margin: 0, color: "var(--muted)" }}>Loading feedback tickets...</p>
         </div>
       ) : error ? (
-        <div className="p-6 text-center text-sm text-red-600 border border-red-300 bg-red-50 rounded-xl">
-          {error}
+        <div className="feedback-alert feedback-alert-error">
+          <span>{error}</span>
         </div>
       ) : feedbackList.length === 0 ? (
-        <div className="p-12 text-center text-sm text-[var(--muted)] border border-[var(--line)] bg-[var(--surface)] rounded-xl">
-          No feedback tickets match the selected criteria.
+        <div className="feedback-auth-box">
+          <p style={{ margin: 0, color: "var(--muted)" }}>No feedback tickets match the selected criteria.</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {feedbackList.map((item) => {
             const currentResponse =
               editingResponses[item.id] !== undefined
@@ -307,39 +295,61 @@ export default function AdminFeedbackManagement() {
                 : item.adminResponse || "";
 
             return (
-              <article
-                key={item.id}
-                className="p-5 md:p-6 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm space-y-4 transition-all min-w-0 overflow-hidden"
-              >
+              <article key={item.id} className="admin-feedback-card">
                 {/* Header: User, Category, Rating, Date */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3 min-w-0">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center shrink-0">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", borderBottom: "1px solid var(--line)", paddingBottom: "14px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
+                    <div
+                      style={{
+                        width: "36px",
+                        height: "36px",
+                        borderRadius: "50%",
+                        background: "var(--surface-subtle)",
+                        border: "1px solid var(--line)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "13px",
+                        fontWeight: "750",
+                        color: "var(--purple-dark)",
+                        flexShrink: 0,
+                      }}
+                    >
                       {item.user?.name ? item.user.name.charAt(0).toUpperCase() : "U"}
                     </div>
-                    <div className="min-w-0 break-words">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <strong className="text-xs font-semibold text-[var(--ink)] break-words">
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                        <strong style={{ fontSize: "13px", fontWeight: "750", color: "var(--ink)" }}>
                           {item.user?.name || "Anonymous User"}
                         </strong>
-                        <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--muted)] border border-[var(--line)] shrink-0">
+                        <span className={`profile-role-badge badge-role-${item.user?.role || "student"}`} style={{ position: "static", fontSize: "9px", padding: "1px 6px" }}>
                           {item.user?.role || "user"}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[var(--muted)] break-all">
+                      <div style={{ fontSize: "11px", color: "var(--muted)", wordBreak: "break-all" }}>
                         {item.user?.email || "No email available"}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-[var(--surface-subtle)] text-[var(--ink-light)] border border-[var(--line)]">
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                    <span
+                      style={{
+                        fontSize: "11px",
+                        fontWeight: "600",
+                        padding: "2px 8px",
+                        borderRadius: "4px",
+                        background: "var(--surface-subtle)",
+                        border: "1px solid var(--line)",
+                        color: "var(--ink-light)",
+                      }}
+                    >
                       {getCategoryLabel(item.category)}
                     </span>
-                    <span className="text-amber-500 font-bold text-xs">
+                    <span style={{ color: "#f59e0b", fontWeight: "750", fontSize: "12px" }}>
                       {"★".repeat(item.rating)}{"☆".repeat(5 - item.rating)}
                     </span>
-                    <span className="text-[11px] text-[var(--muted)]">
+                    <span style={{ fontSize: "11px", color: "var(--muted)" }}>
                       {new Intl.DateTimeFormat("en-IN", {
                         day: "numeric",
                         month: "short",
@@ -352,26 +362,27 @@ export default function AdminFeedbackManagement() {
                 </div>
 
                 {/* Content: Title & Message */}
-                <div className="min-w-0 break-words">
-                  <h3 className="text-sm font-bold text-[var(--ink)] m-0 mb-1.5 break-words">
+                <div>
+                  <h3 style={{ fontSize: "15px", fontWeight: "750", color: "var(--ink)", margin: "0 0 6px", wordBreak: "break-word" }}>
                     {item.title}
                   </h3>
-                  <p className="text-xs text-[var(--ink-light)] m-0 whitespace-pre-wrap leading-relaxed break-words">
+                  <p style={{ fontSize: "13px", color: "var(--ink-light)", lineHeight: 1.6, margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                     {item.message}
                   </p>
                 </div>
 
                 {/* Status & Action Controls */}
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)]">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-[var(--muted)]">Status:</span>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px", borderTop: "1px solid var(--line)", paddingTop: "12px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <span style={{ fontSize: "12px", fontWeight: "600", color: "var(--muted)" }}>Status:</span>
                     {getStatusBadge(item.status)}
                     <select
                       value={item.status}
                       disabled={updatingId === item.id}
                       onChange={(e) => handleStatusChange(item.id, e.target.value)}
                       aria-label="Change status"
-                      className="text-xs px-2 py-1 rounded border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] font-medium focus:ring-1 focus:ring-[var(--purple)]"
+                      className="admin-feedback-select"
+                      style={{ fontSize: "11px", padding: "4px 8px" }}
                     >
                       <option value="submitted">Mark Submitted</option>
                       <option value="under_review">Mark Under Review</option>
@@ -382,13 +393,13 @@ export default function AdminFeedbackManagement() {
                 </div>
 
                 {/* Admin Response Section */}
-                <div className="mt-3 p-4 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-[var(--ink)] flex items-center gap-1.5" htmlFor={`response-${item.id}`}>
+                <div style={{ background: "var(--surface-subtle)", border: "1px solid var(--line)", borderRadius: "8px", padding: "16px", display: "flex", flexDirection: "column", gap: "10px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <label style={{ fontSize: "12px", fontWeight: "750", color: "var(--ink)", display: "flex", alignItems: "center", gap: "6px", margin: 0 }} htmlFor={`response-${item.id}`}>
                       <span>🛡️</span> Official Admin Response
                     </label>
                     {item.respondedAt && (
-                      <span className="text-[10px] text-[var(--muted)]">
+                      <span style={{ fontSize: "10px", color: "var(--muted)" }}>
                         Responded {new Intl.DateTimeFormat("en-IN", {
                           day: "numeric",
                           month: "short",
@@ -410,18 +421,20 @@ export default function AdminFeedbackManagement() {
                         [item.id]: e.target.value,
                       }))
                     }
-                    className="w-full p-2.5 text-xs rounded-md border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:ring-1 focus:ring-[var(--purple)]"
+                    className="feedback-textarea-input"
+                    style={{ fontSize: "12px", padding: "10px 12px" }}
                   />
 
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-[10px] text-[var(--muted)]">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span className="feedback-char-count">
                       {currentResponse.length}/2000 chars
                     </span>
                     <button
                       type="button"
                       disabled={updatingId === item.id}
                       onClick={() => handleSaveResponse(item.id)}
-                      className="button button-primary text-xs py-1.5 px-4 rounded font-semibold"
+                      className="button button-small button-primary"
+                      style={{ minHeight: "34px", padding: "0 14px", fontSize: "11px" }}
                     >
                       {updatingId === item.id ? "Saving..." : "Save Response"}
                     </button>

@@ -67,7 +67,6 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
       setMessage("");
       setRating(5);
 
-      // Prepend to history
       if (data.feedback) {
         setHistory((prev) => [data.feedback, ...prev]);
       }
@@ -79,15 +78,16 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
   }
 
   function getStatusBadge(status) {
+    const statusClass = `feedback-status-pill feedback-status-${status || "submitted"}`;
     switch (status) {
       case "resolved":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Resolved ✓</span>;
+        return <span className={statusClass}>Resolved ✓</span>;
       case "under_review":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Under Review ⏳</span>;
+        return <span className={statusClass}>Under Review ⏳</span>;
       case "rejected":
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">Rejected ✕</span>;
+        return <span className={statusClass}>Rejected ✕</span>;
       default:
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">Submitted ✉</span>;
+        return <span className={statusClass}>Submitted ✉</span>;
     }
   }
 
@@ -97,59 +97,69 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
   }
 
   return (
-    <div className="feedback-facility space-y-12 max-w-4xl mx-auto">
-      {/* ── Header ──────────────────────────────────────────────── */}
-      <section className="feedback-intro text-center">
+    <div className="feedback-facility">
+      {/* ── Intro Header ────────────────────────────────────────── */}
+      <section className="feedback-intro">
         <span className="eyebrow">YOUR VOICE MATTERS</span>
-        <h1 className="text-3xl font-extrabold text-[var(--ink)] mt-1.5 mb-3">
-          Platform Feedback & Suggestions
-        </h1>
-        <p className="text-sm text-[var(--muted)] max-w-xl mx-auto">
+        <h1>Platform Feedback & Suggestions</h1>
+        <p>
           Help us shape LearnHub. Report bugs, propose new features, or share your thoughts to improve the learning experience for everyone.
         </p>
       </section>
 
       {/* ── Feedback Form Card ──────────────────────────────────── */}
-      <section className="p-6 md:p-8 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-        <h2 className="text-lg font-bold text-[var(--ink)] m-0 mb-6 flex items-center gap-2">
+      <section className="feedback-card">
+        <h2 className="feedback-card-title">
           <span>✍</span> Submit Feedback
         </h2>
 
         {success && (
-          <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-sm mb-6 flex items-center justify-between">
+          <div className="feedback-alert feedback-alert-success">
             <span>✓ {success}</span>
-            <button type="button" onClick={() => setSuccess("")} className="text-xs font-bold">✕</button>
+            <button
+              type="button"
+              onClick={() => setSuccess("")}
+              aria-label="Dismiss alert"
+              style={{ background: "none", border: "none", cursor: "pointer", fontWeight: "bold" }}
+            >
+              ✕
+            </button>
           </div>
         )}
 
         {error && (
-          <div className="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 text-sm mb-6 flex items-center justify-between">
+          <div className="feedback-alert feedback-alert-error">
             <span>⚠️ {error}</span>
-            <button type="button" onClick={() => setError("")} className="text-xs font-bold">✕</button>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              aria-label="Dismiss alert"
+              style={{ background: "none", border: "none", cursor: "pointer", fontWeight: "bold" }}
+            >
+              ✕
+            </button>
           </div>
         )}
 
         {!isAuthenticated ? (
-          <div className="p-8 text-center bg-[var(--surface-subtle)] rounded-lg border border-[var(--line)]">
-            <span className="text-2xl block mb-2">🔒</span>
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 mb-1">
+          <div className="feedback-auth-box">
+            <span style={{ fontSize: "28px", display: "block", marginBottom: "8px" }}>🔒</span>
+            <h3 style={{ fontSize: "16px", fontWeight: "750", color: "var(--ink)", margin: "0 0 4px" }}>
               Please sign in to share feedback
             </h3>
-            <p className="text-xs text-[var(--muted)] mb-4">
+            <p style={{ fontSize: "12px", color: "var(--muted)", margin: "0 0 16px" }}>
               Signing in connects your feedback with your account so our engineering team can follow up and update your ticket status.
             </p>
-            <Link href="/login" className="button button-primary text-xs py-2 px-5 inline-block">
-              Log In to LearnHub ↗
+            <Link href="/login" className="button button-small button-primary">
+              Log In to LearnHub <span aria-hidden="true">↗</span>
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="feedback-form">
             {/* Category Selector */}
             <div>
-              <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-2">
-                Feedback Category
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+              <label className="feedback-label">Feedback Category</label>
+              <div className="feedback-category-grid">
                 {CATEGORIES.map((cat) => {
                   const isSelected = category === cat.id;
                   return (
@@ -157,14 +167,10 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
                       key={cat.id}
                       type="button"
                       onClick={() => setCategory(cat.id)}
-                      className={`p-3 rounded-lg border text-left transition-all flex flex-col items-center sm:items-start text-xs ${
-                        isSelected
-                          ? "border-[var(--purple)] bg-[var(--surface-alt)] ring-2 ring-[var(--purple)]/30 font-bold text-[var(--purple-dark)]"
-                          : "border-[var(--line)] bg-[var(--surface-subtle)] hover:border-[var(--muted)] text-[var(--ink-light)]"
-                      }`}
+                      className={`feedback-category-btn${isSelected ? " is-selected" : ""}`}
                     >
-                      <span className="text-lg mb-1">{cat.icon}</span>
-                      <span className="truncate w-full text-center sm:text-left">{cat.label}</span>
+                      <span className="feedback-category-icon">{cat.icon}</span>
+                      <span>{cat.label}</span>
                     </button>
                   );
                 })}
@@ -173,35 +179,36 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
 
             {/* Platform Rating */}
             <div>
-              <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5">
+              <label className="feedback-label">
                 Overall Experience Rating ({rating} of 5 stars)
               </label>
-              <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Rating">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setRating(star)}
-                    onMouseEnter={() => setHoverRating(star)}
-                    onMouseLeave={() => setHoverRating(0)}
-                    className="text-2xl p-1 transition-transform hover:scale-110 focus:outline-none"
-                    aria-label={`${star} Star${star > 1 ? "s" : ""}`}
-                  >
-                    <span className={(hoverRating || rating) >= star ? "text-amber-500" : "text-gray-300 dark:text-gray-700"}>
+              <div className="feedback-stars-row" role="radiogroup" aria-label="Rating">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const isFilled = (hoverRating || rating) >= star;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      onMouseEnter={() => setHoverRating(star)}
+                      onMouseLeave={() => setHoverRating(0)}
+                      className={`feedback-star-btn ${isFilled ? "feedback-star-filled" : "feedback-star-empty"}`}
+                      aria-label={`${star} Star${star > 1 ? "s" : ""}`}
+                    >
                       ★
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Feedback Title */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold uppercase text-[var(--ink-light)]" htmlFor="title">
-                  Subject / Summary <span className="text-red-500">*</span>
+            <div className="feedback-input-box">
+              <div className="feedback-input-meta">
+                <label className="feedback-label" htmlFor="title" style={{ margin: 0 }}>
+                  Subject / Summary <span style={{ color: "#ef4444" }}>*</span>
                 </label>
-                <span className="text-[11px] text-[var(--muted)]">{title.length}/150</span>
+                <span className="feedback-char-count">{title.length}/150</span>
               </div>
               <input
                 id="title"
@@ -212,17 +219,17 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Brief summary of your feedback or issue..."
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
+                className="feedback-text-input"
               />
             </div>
 
             {/* Feedback Message */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold uppercase text-[var(--ink-light)]" htmlFor="message">
-                  Detailed Explanation <span className="text-red-500">*</span>
+            <div className="feedback-input-box">
+              <div className="feedback-input-meta">
+                <label className="feedback-label" htmlFor="message" style={{ margin: 0 }}>
+                  Detailed Explanation <span style={{ color: "#ef4444" }}>*</span>
                 </label>
-                <span className="text-[11px] text-[var(--muted)]">{message.length}/3000</span>
+                <span className="feedback-char-count">{message.length}/3000</span>
               </div>
               <textarea
                 id="message"
@@ -233,18 +240,18 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Please describe what you experienced, what could be improved, or steps to reproduce the bug..."
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
+                className="feedback-textarea-input"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-2">
-              <p className="text-xs text-[var(--muted)] m-0">
+            <div className="feedback-actions-row">
+              <p style={{ fontSize: "12px", color: "var(--muted)", margin: 0 }}>
                 Your feedback will be reviewed by LearnHub administrators.
               </p>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="button button-primary text-xs py-2.5 px-6 rounded-lg font-semibold shadow-sm"
+                className="button button-small button-primary"
               >
                 {isSubmitting ? "Submitting..." : "Send Feedback ↗"}
               </button>
@@ -255,43 +262,50 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
 
       {/* ── User Feedback History ───────────────────────────────── */}
       {isAuthenticated && (
-        <section className="p-6 md:p-8 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-          <div className="flex items-center justify-between mb-6">
+        <section className="feedback-history-card">
+          <div className="feedback-history-top">
             <div>
-              <h2 className="text-lg font-bold text-[var(--ink)] m-0 flex items-center gap-2">
-                <span>📋</span> Your Submission History
-              </h2>
-              <p className="text-xs text-[var(--muted)] m-0 mt-0.5">
+              <h2>📋 Your Submission History</h2>
+              <p style={{ fontSize: "12px", color: "var(--muted)", margin: "3px 0 0" }}>
                 Track status and view administrator responses to your suggestions.
               </p>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] text-[var(--muted)] border border-[var(--line)]">
+            <span className="feedback-count-pill">
               {history.length} {history.length === 1 ? "ticket" : "tickets"}
             </span>
           </div>
 
           {history.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[var(--muted)] bg-[var(--surface-subtle)] rounded-lg">
-              You haven&apos;t submitted any feedback yet. Your past suggestions and status updates will appear here.
+            <div className="feedback-auth-box">
+              <p style={{ fontSize: "12px", color: "var(--muted)", margin: 0 }}>
+                You haven&apos;t submitted any feedback yet. Your past suggestions and status updates will appear here.
+              </p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="feedback-items-stack">
               {history.map((item) => (
-                <article
-                  key={item.id}
-                  className="p-5 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] space-y-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-xs font-medium px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--ink-light)] border border-[var(--line)]">
+                <article key={item.id} className="feedback-ticket-entry">
+                  <div className="feedback-ticket-top">
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                      <span
+                        style={{
+                          fontSize: "11px",
+                          fontWeight: "600",
+                          padding: "2px 8px",
+                          borderRadius: "4px",
+                          background: "var(--surface)",
+                          border: "1px solid var(--line)",
+                          color: "var(--ink-light)",
+                        }}
+                      >
                         {getCategoryLabel(item.category)}
                       </span>
-                      <span className="text-amber-500 font-bold text-xs">
+                      <span style={{ color: "#f59e0b", fontWeight: "750", fontSize: "12px" }}>
                         {"★".repeat(item.rating)}{"☆".repeat(5 - item.rating)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-[11px] text-[var(--muted)]">
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <span style={{ fontSize: "11px", color: "var(--muted)" }}>
                         {new Intl.DateTimeFormat("en-IN", {
                           day: "numeric",
                           month: "short",
@@ -302,20 +316,15 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
                     </div>
                   </div>
 
-                  <h3 className="text-sm font-bold text-[var(--ink)] m-0">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-xs text-[var(--ink-light)] m-0 whitespace-pre-wrap leading-relaxed">
-                    {item.message}
-                  </p>
+                  <h3 className="feedback-ticket-title">{item.title}</h3>
+                  <p className="feedback-ticket-msg">{item.message}</p>
 
                   {item.adminResponse && (
-                    <div className="p-3.5 rounded-md bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 text-xs">
-                      <div className="flex items-center justify-between font-bold text-purple-900 dark:text-purple-300 mb-1">
+                    <div className="feedback-admin-reply">
+                      <div className="feedback-admin-reply-head">
                         <span>🛡️ Administrator Response:</span>
                         {item.respondedAt && (
-                          <span className="text-[10px] font-normal text-purple-700 dark:text-purple-400">
+                          <span style={{ fontSize: "10px", fontWeight: "500", opacity: 0.85 }}>
                             {new Intl.DateTimeFormat("en-IN", {
                               day: "numeric",
                               month: "short",
@@ -324,9 +333,7 @@ export default function FeedbackFacilityView({ isAuthenticated, initialHistory =
                           </span>
                         )}
                       </div>
-                      <p className="m-0 text-purple-950 dark:text-purple-200 whitespace-pre-wrap">
-                        {item.adminResponse}
-                      </p>
+                      <p className="feedback-admin-reply-msg">{item.adminResponse}</p>
                     </div>
                   )}
                 </article>

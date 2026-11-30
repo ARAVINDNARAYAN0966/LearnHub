@@ -2,27 +2,31 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { formatPrice } from "../lib/format-price";
 
 export default function UserProfileView({ initialProfile }) {
   const [profile, setProfile] = useState(initialProfile);
   const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    name: profile.name || "",
+    headline: profile.headline || "",
+    bio: profile.bio || "",
+    location: profile.location || "",
+    website: profile.website || "",
+    github: profile.github || "",
+    linkedin: profile.linkedin || "",
+    avatarUrl: profile.avatarUrl || "",
+  });
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const [formData, setFormData] = useState({
-    name: initialProfile?.name || "",
-    headline: initialProfile?.headline || "",
-    bio: initialProfile?.bio || "",
-    location: initialProfile?.location || "",
-    website: initialProfile?.website || "",
-    github: initialProfile?.github || "",
-    linkedin: initialProfile?.linkedin || "",
-    avatarUrl: initialProfile?.avatarUrl || "",
-  });
-
-  if (!profile) return null;
+  const formattedJoinDate = profile.createdAt
+    ? new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(profile.createdAt))
+    : "N/A";
 
   const initials = profile.name
     ? profile.name
@@ -33,20 +37,15 @@ export default function UserProfileView({ initialProfile }) {
         .toUpperCase()
     : "U";
 
-  const formattedJoinDate = profile.createdAt
-    ? new Intl.DateTimeFormat("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }).format(new Date(profile.createdAt))
-    : "Recent";
-
   function handleInputChange(e) {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   }
 
-  async function handleSubmit(e) {
+  async function handleSave(e) {
     e.preventDefault();
     setIsSaving(true);
     setError("");
@@ -77,69 +76,70 @@ export default function UserProfileView({ initialProfile }) {
     }
   }
 
+  function formatPrice(amount) {
+    if (typeof amount !== "number" || amount === 0) return "Free";
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(amount);
+  }
+
   return (
-    <div className="profile-dashboard space-y-8">
+    <div className="profile-dashboard">
       {/* ── Profile Header Card ────────────────────────────────────── */}
-      <section className="profile-hero-card p-5 sm:p-6 md:p-8 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm overflow-hidden">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 min-w-0 w-full">
-          <div className="flex items-center gap-4 sm:gap-5 min-w-0 w-full sm:w-auto">
-            <div className="profile-avatar-container relative shrink-0">
+      <section className="profile-hero-card">
+        <div className="profile-hero-main">
+          <div className="profile-user-group">
+            <div className="profile-avatar-wrap">
               {profile.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={profile.avatarUrl}
                   alt={`${profile.name}'s avatar`}
-                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-[var(--purple)]"
+                  className="profile-avatar-img"
                 />
               ) : (
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[var(--surface-subtle)] border-2 border-[var(--purple)] flex items-center justify-center text-xl sm:text-2xl font-bold text-[var(--purple-dark)]">
+                <div className="profile-avatar-initials">
                   {initials}
                 </div>
               )}
               <span
-                className={`role-indicator-badge absolute bottom-0 right-0 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-white shadow-sm ${
-                  profile.role === "admin"
-                    ? "bg-purple-600"
-                    : profile.role === "instructor"
-                      ? "bg-amber-600"
-                      : "bg-blue-600"
-                }`}
+                className={`profile-role-badge badge-role-${profile.role}`}
               >
                 {profile.role}
               </span>
             </div>
 
-            <div className="profile-info-text min-w-0 flex-1 break-words">
-              <h1 className="text-xl sm:text-2xl font-bold text-[var(--ink)] m-0 flex items-center gap-2 break-words">
+            <div className="profile-user-details">
+              <h1 className="profile-user-name">
                 {profile.name}
               </h1>
               {profile.headline ? (
-                <p className="text-xs sm:text-sm font-medium text-[var(--ink-light)] mt-1 mb-0 break-words">
+                <p className="profile-user-headline">
                   {profile.headline}
                 </p>
               ) : null}
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-2 text-xs text-[var(--muted)]">
-                <span className="flex items-center gap-1 font-mono break-all">
-                  ✉ {profile.email} <span className="text-[10px] bg-[var(--surface-subtle)] px-1.5 py-0.5 rounded border border-[var(--line)] shrink-0">Read-only</span>
+              <div className="profile-user-meta">
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontFamily: "var(--font-geist-mono, monospace)" }}>
+                  ✉ {profile.email} <span className="profile-readonly-tag">Read-only</span>
                 </span>
                 <span>•</span>
-                <span className="whitespace-nowrap">Member since {formattedJoinDate}</span>
+                <span>Member since {formattedJoinDate}</span>
                 {profile.location && (
                   <>
                     <span>•</span>
-                    <span className="break-words">📍 {profile.location}</span>
+                    <span>📍 {profile.location}</span>
                   </>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 self-stretch sm:self-auto shrink-0">
+          <div className="profile-hero-action">
             <button
               type="button"
-              className={`button text-xs py-2 px-4 rounded-lg font-medium transition-all ${
-                isEditing ? "button-outline" : "button-primary"
-              }`}
+              className={`button button-small ${isEditing ? "button-outline" : "button-primary"}`}
               onClick={() => {
                 setIsEditing(!isEditing);
                 setError("");
@@ -152,20 +152,19 @@ export default function UserProfileView({ initialProfile }) {
         </div>
 
         {profile.bio && !isEditing && (
-          <div className="mt-5 pt-5 border-t border-[var(--line)] text-sm text-[var(--ink-light)] leading-relaxed">
-            <p className="m-0 whitespace-pre-wrap">{profile.bio}</p>
+          <div className="profile-bio-box">
+            <p style={{ margin: 0 }}>{profile.bio}</p>
           </div>
         )}
 
         {/* Social / Portfolio Links */}
         {!isEditing && (profile.website || profile.github || profile.linkedin) && (
-          <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-[var(--line)] text-xs text-[var(--ink-light)]">
+          <div className="profile-social-box">
             {profile.website && (
               <a
                 href={profile.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--purple)] hover:underline flex items-center gap-1 font-medium"
               >
                 🔗 Website ↗
               </a>
@@ -179,7 +178,6 @@ export default function UserProfileView({ initialProfile }) {
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--purple)] hover:underline flex items-center gap-1 font-medium"
               >
                 💻 GitHub (@{profile.github.replace(/^https?:\/\/(?:www\.)?github\.com\/?/i, "")}) ↗
               </a>
@@ -193,7 +191,6 @@ export default function UserProfileView({ initialProfile }) {
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--purple)] hover:underline flex items-center gap-1 font-medium"
               >
                 💼 LinkedIn (@{profile.linkedin.replace(/^https?:\/\/(?:www\.)?linkedin\.com\/in\/?/i, "")}) ↗
               </a>
@@ -204,40 +201,46 @@ export default function UserProfileView({ initialProfile }) {
 
       {/* ── Status Feedback Banners ───────────────────────────────── */}
       {success && (
-        <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-sm flex items-center justify-between">
+        <div className="feedback-alert feedback-alert-success">
           <span>✓ {success}</span>
-          <button type="button" onClick={() => setSuccess("")} className="text-xs font-bold">✕</button>
+          <button
+            type="button"
+            onClick={() => setSuccess("")}
+            style={{ background: "none", border: "none", cursor: "pointer", fontWeight: "bold" }}
+          >
+            ✕
+          </button>
         </div>
       )}
       {error && (
-        <div className="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 text-sm flex items-center justify-between">
+        <div className="feedback-alert feedback-alert-error">
           <span>⚠️ {error}</span>
-          <button type="button" onClick={() => setError("")} className="text-xs font-bold">✕</button>
+          <button
+            type="button"
+            onClick={() => setError("")}
+            style={{ background: "none", border: "none", cursor: "pointer", fontWeight: "bold" }}
+          >
+            ✕
+          </button>
         </div>
       )}
 
-      {/* ── Profile Edit Modal / Form ──────────────────────────────── */}
+      {/* ── Edit Profile Form ─────────────────────────────────────── */}
       {isEditing && (
-        <section className="profile-edit-section p-6 md:p-8 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-md animate-fadeIn">
-          <div className="flex items-center justify-between pb-4 border-b border-[var(--line)] mb-6">
+        <section className="profile-edit-card">
+          <div className="profile-section-header" style={{ marginBottom: "16px" }}>
             <div>
-              <h2 className="text-lg font-bold text-[var(--ink)] m-0">Edit Profile Information</h2>
-              <p className="text-xs text-[var(--muted)] m-0 mt-1">
-                Update your personal details and social presence.
-              </p>
+              <h2>Edit Profile Information</h2>
+              <p>Update your public biography, location, and social profiles.</p>
             </div>
-            <span className="text-xs px-2.5 py-1 rounded-md bg-[var(--surface-subtle)] text-[var(--muted)] border border-[var(--line)]">
-              Role: <strong className="capitalize">{profile.role}</strong>
-            </span>
+            <span className="profile-readonly-tag">Email and Role are protected</span>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <form onSubmit={handleSave}>
+            <div className="profile-form-grid">
               {/* Full Name */}
-              <div>
-                <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5" htmlFor="name">
-                  Full Name <span className="text-red-500">*</span>
-                </label>
+              <div className="feedback-input-box">
+                <label className="feedback-label" htmlFor="name">Full Name</label>
                 <input
                   id="name"
                   name="name"
@@ -246,50 +249,44 @@ export default function UserProfileView({ initialProfile }) {
                   maxLength={100}
                   value={formData.name}
                   onChange={handleInputChange}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
-                  placeholder="e.g. Jane Doe"
+                  className="feedback-text-input"
+                  placeholder="Your full name"
                 />
               </div>
 
               {/* Headline */}
-              <div>
-                <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5" htmlFor="headline">
-                  Headline / Professional Title
-                </label>
+              <div className="feedback-input-box">
+                <label className="feedback-label" htmlFor="headline">Professional Headline</label>
                 <input
                   id="headline"
                   name="headline"
                   type="text"
-                  maxLength={120}
+                  maxLength={150}
                   value={formData.headline}
                   onChange={handleInputChange}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
-                  placeholder="e.g. Full Stack Engineer & Cloud Architect"
+                  className="feedback-text-input"
+                  placeholder="e.g. Full Stack Developer | Learning Cloud & DevOps"
                 />
               </div>
 
-              {/* Email (Read Only) */}
-              <div>
-                <label className="block text-xs font-semibold uppercase text-[var(--muted)] mb-1.5" htmlFor="email">
-                  Email Address (Locked)
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  disabled
-                  value={profile.email}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] text-[var(--muted)] text-sm cursor-not-allowed opacity-80"
+              {/* Bio */}
+              <div className="feedback-input-box profile-form-full">
+                <label className="feedback-label" htmlFor="bio">Biography / About You</label>
+                <textarea
+                  id="bio"
+                  name="bio"
+                  rows={4}
+                  maxLength={1000}
+                  value={formData.bio}
+                  onChange={handleInputChange}
+                  className="feedback-textarea-input"
+                  placeholder="Share a short summary of your background, learning goals, or teaching expertise..."
                 />
-                <p className="text-[11px] text-[var(--muted)] mt-1">
-                  Email address cannot be changed for security and authentication consistency.
-                </p>
               </div>
 
               {/* Location */}
-              <div>
-                <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5" htmlFor="location">
-                  Location
-                </label>
+              <div className="feedback-input-box">
+                <label className="feedback-label" htmlFor="location">Location</label>
                 <input
                   id="location"
                   name="location"
@@ -297,51 +294,29 @@ export default function UserProfileView({ initialProfile }) {
                   maxLength={100}
                   value={formData.location}
                   onChange={handleInputChange}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
-                  placeholder="e.g. Bengaluru, India or London, UK"
+                  className="feedback-text-input"
+                  placeholder="City, Country"
                 />
               </div>
-            </div>
 
-            {/* Bio */}
-            <div>
-              <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5" htmlFor="bio">
-                Biography ({formData.bio.length}/1000 characters)
-              </label>
-              <textarea
-                id="bio"
-                name="bio"
-                rows={3}
-                maxLength={1000}
-                value={formData.bio}
-                onChange={handleInputChange}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
-                placeholder="Share a short introduction about your learning goals, background, or passions..."
-              />
-            </div>
-
-            {/* Social Links Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div>
-                <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5" htmlFor="website">
-                  Website / Portfolio
-                </label>
+              {/* Website */}
+              <div className="feedback-input-box">
+                <label className="feedback-label" htmlFor="website">Personal Website / Portfolio URL</label>
                 <input
                   id="website"
                   name="website"
                   type="url"
-                  maxLength={250}
+                  maxLength={500}
                   value={formData.website}
                   onChange={handleInputChange}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
-                  placeholder="https://yourdomain.com"
+                  className="feedback-text-input"
+                  placeholder="https://yourportfolio.example"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5" htmlFor="github">
-                  GitHub Username
-                </label>
+              {/* GitHub */}
+              <div className="feedback-input-box">
+                <label className="feedback-label" htmlFor="github">GitHub Profile / Username</label>
                 <input
                   id="github"
                   name="github"
@@ -349,15 +324,14 @@ export default function UserProfileView({ initialProfile }) {
                   maxLength={100}
                   value={formData.github}
                   onChange={handleInputChange}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
+                  className="feedback-text-input"
                   placeholder="octocat"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5" htmlFor="linkedin">
-                  LinkedIn Profile / Handle
-                </label>
+              {/* LinkedIn */}
+              <div className="feedback-input-box">
+                <label className="feedback-label" htmlFor="linkedin">LinkedIn Profile / Handle</label>
                 <input
                   id="linkedin"
                   name="linkedin"
@@ -365,33 +339,31 @@ export default function UserProfileView({ initialProfile }) {
                   maxLength={100}
                   value={formData.linkedin}
                   onChange={handleInputChange}
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
+                  className="feedback-text-input"
                   placeholder="in/janedoe"
+                />
+              </div>
+
+              {/* Avatar URL */}
+              <div className="feedback-input-box profile-form-full">
+                <label className="feedback-label" htmlFor="avatarUrl">Avatar Image URL (Optional HTTPS)</label>
+                <input
+                  id="avatarUrl"
+                  name="avatarUrl"
+                  type="url"
+                  maxLength={2048}
+                  value={formData.avatarUrl}
+                  onChange={handleInputChange}
+                  className="feedback-text-input"
+                  placeholder="https://images.unsplash.com/... or secure avatar link"
                 />
               </div>
             </div>
 
-            {/* Avatar URL */}
-            <div>
-              <label className="block text-xs font-semibold uppercase text-[var(--ink-light)] mb-1.5" htmlFor="avatarUrl">
-                Avatar Image URL (Optional HTTPS)
-              </label>
-              <input
-                id="avatarUrl"
-                name="avatarUrl"
-                type="url"
-                maxLength={2048}
-                value={formData.avatarUrl}
-                onChange={handleInputChange}
-                className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-alt)] text-[var(--ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--purple)]"
-                placeholder="https://images.unsplash.com/... or secure avatar link"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--line)]">
+            <div className="profile-form-actions">
               <button
                 type="button"
-                className="button button-outline text-xs py-2 px-4 rounded-lg"
+                className="button button-small button-outline"
                 onClick={() => setIsEditing(false)}
                 disabled={isSaving}
               >
@@ -399,7 +371,7 @@ export default function UserProfileView({ initialProfile }) {
               </button>
               <button
                 type="submit"
-                className="button button-primary text-xs py-2 px-5 rounded-lg font-semibold"
+                className="button button-small button-primary"
                 disabled={isSaving}
               >
                 {isSaving ? "Saving Changes..." : "Save Changes"}
@@ -413,86 +385,93 @@ export default function UserProfileView({ initialProfile }) {
 
       {/* 1. STUDENT VIEW */}
       {profile.role === "student" && profile.studentData && (
-        <div className="space-y-8">
+        <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
           {/* Student Stats Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Enrolled Courses</span>
-              <div className="text-2xl font-bold text-[var(--ink)] mt-1.5">
+          <div className="profile-stats-grid">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Enrolled Courses</span>
+              <div className="profile-stat-num" style={{ color: "var(--purple)" }}>
                 {profile.studentData.totalEnrolled}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Total learning pathways</p>
+              <p className="profile-stat-desc">Total learning pathways</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Completed Courses</span>
-              <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Completed Courses</span>
+              <div className="profile-stat-num" style={{ color: "#059669" }}>
                 {profile.studentData.completedCourses}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">100% finished</p>
+              <p className="profile-stat-desc">100% finished</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">In Progress</span>
-              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1.5">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">In Progress</span>
+              <div className="profile-stat-num" style={{ color: "#2563eb" }}>
                 {profile.studentData.activeCourses}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Active coursework</p>
+              <p className="profile-stat-desc">Active coursework</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Average Progress</span>
-              <div className="text-2xl font-bold text-[var(--purple-dark)] mt-1.5">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Average Progress</span>
+              <div className="profile-stat-num" style={{ color: "var(--purple-dark)" }}>
                 {profile.studentData.averageProgress}%
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Overall completion rate</p>
+              <p className="profile-stat-desc">Overall completion rate</p>
             </article>
           </div>
 
           {/* Recently Accessed Courses */}
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-5">
+          <section className="profile-section-card">
+            <div className="profile-section-header">
               <div>
-                <h2 className="text-lg font-bold text-[var(--ink)] m-0">Your Courses</h2>
-                <p className="text-xs text-[var(--muted)] m-0 mt-0.5">Recently active enrolled courses.</p>
+                <h2>Your Courses</h2>
+                <p>Recently active enrolled courses.</p>
               </div>
-              <Link href="/dashboard" className="text-xs font-semibold text-[var(--purple)] hover:underline">
-                View Full Dashboard ↗
+              <Link href="/dashboard" className="text-link" style={{ fontSize: "12px", fontWeight: "600" }}>
+                View Full Dashboard <span aria-hidden="true">↗</span>
               </Link>
             </div>
 
             {profile.studentData.recentCourses && profile.studentData.recentCourses.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="profile-courses-grid">
                 {profile.studentData.recentCourses.map((enrollment) => {
                   const course = enrollment.course;
                   if (!course) return null;
                   return (
-                    <div
-                      key={enrollment.id}
-                      className="p-4 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] flex gap-4 items-center min-w-0 overflow-hidden"
-                    >
+                    <div key={enrollment.id} className="profile-course-item">
                       <div
-                        className="w-16 h-16 rounded-md bg-cover bg-center shrink-0 border border-[var(--line)]"
+                        className="profile-course-thumb"
                         style={{ backgroundImage: `url("${course.image}")` }}
                       />
-                      <div className="flex-1 min-w-0">
-                        <span className="text-[10px] font-bold text-[var(--purple)] uppercase">
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <span className="eyebrow" style={{ fontSize: "9px" }}>
                           {course.category}
                         </span>
-                        <h3 className="text-sm font-bold text-[var(--ink)] truncate m-0 mt-0.5">
-                          <Link href={`/courses/${course.slug}`} className="hover:underline">
+                        <h3 style={{ fontSize: "14px", fontWeight: "700", color: "var(--ink)", margin: "4px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          <Link href={`/courses/${course.slug}`} style={{ color: "inherit", textDecoration: "none" }}>
                             {course.title}
                           </Link>
                         </h3>
-                        <div className="flex items-center justify-between text-xs text-[var(--muted)] mt-2">
+                        <div className="profile-course-meta">
                           <span>Progress: {enrollment.progressPercentage}%</span>
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold capitalize ${
-                            enrollment.status === "completed"
-                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                              : "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
-                          }`}>
+                          <span
+                            className="feedback-status-pill"
+                            style={{
+                              background: enrollment.status === "completed" ? "rgba(5, 150, 105, 0.12)" : "rgba(37, 99, 235, 0.12)",
+                              color: enrollment.status === "completed" ? "#047857" : "#1d4ed8",
+                              border: enrollment.status === "completed" ? "1px solid rgba(5, 150, 105, 0.3)" : "1px solid rgba(37, 99, 235, 0.3)",
+                              padding: "2px 8px",
+                            }}
+                          >
                             {enrollment.status}
                           </span>
+                        </div>
+                        <div className="profile-course-progress-track">
+                          <div
+                            className="profile-course-progress-bar"
+                            style={{ width: `${Math.min(100, Math.max(0, enrollment.progressPercentage))}%` }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -500,54 +479,47 @@ export default function UserProfileView({ initialProfile }) {
                 })}
               </div>
             ) : (
-              <div className="p-8 text-center text-sm text-[var(--muted)]">
-                <p>No enrolled courses yet. Discover our curriculum to start learning!</p>
-                <Link href="/courses" className="button button-primary text-xs mt-3 inline-block">
-                  Explore Catalogue ↗
+              <div className="feedback-auth-box">
+                <p style={{ margin: "0 0 12px" }}>No enrolled courses yet. Discover our curriculum to start learning!</p>
+                <Link href="/courses" className="button button-small button-primary">
+                  Explore Catalogue <span aria-hidden="true">↗</span>
                 </Link>
               </div>
             )}
           </section>
 
           {/* Earned Certificates */}
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-5">
+          <section className="profile-section-card">
+            <div className="profile-section-header">
               <div>
-                <h2 className="text-lg font-bold text-[var(--ink)] m-0 flex items-center gap-2">
-                  <span>🎓</span> Earned Certificates
-                </h2>
-                <p className="text-xs text-[var(--muted)] m-0 mt-0.5">Verified credentials awarded upon 100% course completion.</p>
+                <h2>🎓 Earned Certificates</h2>
+                <p>Verified credentials awarded upon 100% course completion.</p>
               </div>
-              <Link href="/certificates/verify" className="text-xs font-semibold text-[var(--purple)] hover:underline">
-                Verify Credential Tool ↗
+              <Link href="/certificates/verify" className="text-link" style={{ fontSize: "12px", fontWeight: "600" }}>
+                Verify Credential Tool <span aria-hidden="true">↗</span>
               </Link>
             </div>
 
             {profile.studentData.certificates && profile.studentData.certificates.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="profile-certs-grid">
                 {profile.studentData.certificates.map((cert) => (
-                  <div
-                    key={cert.id}
-                    className="p-4 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/20 flex flex-col justify-between"
-                  >
+                  <div key={cert.id} className="profile-cert-card">
                     <div>
-                      <span className="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-400">
-                        ID: {cert.certificateId}
-                      </span>
-                      <h3 className="text-sm font-bold text-[var(--ink)] m-0 mt-1">
+                      <span className="profile-cert-id">ID: {cert.certificateId}</span>
+                      <h3 style={{ fontSize: "15px", fontWeight: "750", color: "var(--ink)", margin: "4px 0" }}>
                         {cert.courseTitle}
                       </h3>
-                      <p className="text-xs text-[var(--muted)] mt-1 mb-0">
+                      <p style={{ fontSize: "12px", color: "var(--muted)", margin: 0 }}>
                         Instructor: {cert.instructorName}
                       </p>
                     </div>
-                    <div className="flex items-center justify-between pt-3 mt-3 border-t border-amber-200/60 dark:border-amber-900/40 text-xs">
-                      <span className="text-[var(--muted)] text-[11px]">
+                    <div className="profile-cert-footer">
+                      <span style={{ color: "var(--muted)" }}>
                         Issued {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(cert.issuedAt))}
                       </span>
                       <Link
                         href={`/certificates/${cert.certificateId}`}
-                        className="font-semibold text-amber-800 dark:text-amber-300 hover:underline"
+                        style={{ fontWeight: "700", color: "#b45309", textDecoration: "none" }}
                       >
                         View Certificate ↗
                       </Link>
@@ -556,44 +528,44 @@ export default function UserProfileView({ initialProfile }) {
                 ))}
               </div>
             ) : (
-              <div className="p-6 text-center text-xs text-[var(--muted)] bg-[var(--surface-subtle)] rounded-lg">
-                Complete all published lessons in any course to earn your verified graduation certificate.
+              <div className="feedback-auth-box">
+                <p style={{ margin: 0 }}>Complete all published lessons in any course to earn your verified graduation certificate.</p>
               </div>
             )}
           </section>
 
           {/* Submitted Course Reviews */}
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-[var(--ink)] m-0 mb-4 flex items-center gap-2">
-              <span>★</span> Your Course Reviews
-            </h2>
+          <section className="profile-section-card">
+            <div className="profile-section-header">
+              <div>
+                <h2>★ Your Course Reviews</h2>
+                <p>Reviews and ratings you have shared for platform courses.</p>
+              </div>
+            </div>
 
             {profile.studentData.reviews && profile.studentData.reviews.length > 0 ? (
-              <div className="space-y-3">
+              <div className="profile-reviews-list">
                 {profile.studentData.reviews.map((rev) => (
-                  <div
-                    key={rev.id}
-                    className="p-4 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] flex flex-col gap-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <Link href={`/courses/${rev.courseSlug}`} className="text-sm font-bold text-[var(--ink)] hover:underline">
+                  <div key={rev.id} className="profile-review-card">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+                      <Link href={`/courses/${rev.courseSlug}`} style={{ fontSize: "14px", fontWeight: "750", color: "var(--ink)", textDecoration: "none" }}>
                         {rev.courseTitle}
                       </Link>
-                      <span className="text-amber-500 font-bold text-xs tracking-wider">
+                      <span style={{ color: "#f59e0b", fontWeight: "750", fontSize: "12px" }}>
                         {"★".repeat(rev.rating)}{"☆".repeat(5 - rev.rating)} ({rev.rating}/5)
                       </span>
                     </div>
-                    <p className="text-xs text-[var(--ink-light)] m-0 italic">
+                    <p style={{ fontSize: "13px", color: "var(--ink-light)", fontStyle: "italic", margin: "2px 0" }}>
                       &quot;{rev.comment}&quot;
                     </p>
-                    <span className="text-[10px] text-[var(--muted)]">
+                    <span style={{ fontSize: "11px", color: "var(--muted)" }}>
                       Submitted on {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(rev.createdAt))}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[var(--muted)] m-0">You have not submitted any course reviews yet.</p>
+              <p style={{ fontSize: "12px", color: "var(--muted)", margin: 0 }}>You have not submitted any course reviews yet.</p>
             )}
           </section>
         </div>
@@ -601,79 +573,80 @@ export default function UserProfileView({ initialProfile }) {
 
       {/* 2. INSTRUCTOR VIEW */}
       {profile.role === "instructor" && profile.instructorData && (
-        <div className="space-y-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Total Courses</span>
-              <div className="text-2xl font-bold text-[var(--ink)] mt-1.5">
+        <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
+          <div className="profile-stats-grid">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Total Courses</span>
+              <div className="profile-stat-num" style={{ color: "var(--purple)" }}>
                 {profile.instructorData.totalCourses}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Created curriculum</p>
+              <p className="profile-stat-desc">Created curriculum</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Published</span>
-              <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Published</span>
+              <div className="profile-stat-num" style={{ color: "#059669" }}>
                 {profile.instructorData.publishedCount}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Live in marketplace</p>
+              <p className="profile-stat-desc">Live in marketplace</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Total Students</span>
-              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1.5">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Total Students</span>
+              <div className="profile-stat-num" style={{ color: "#2563eb" }}>
                 {profile.instructorData.stats?.totalEnrollments || 0}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Learners enrolled</p>
+              <p className="profile-stat-desc">Learners enrolled</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Average Rating</span>
-              <div className="text-2xl font-bold text-amber-500 mt-1.5 flex items-center gap-1">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Average Rating</span>
+              <div className="profile-stat-num" style={{ color: "#d97706" }}>
                 ★ {profile.instructorData.averageRating}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">From {profile.instructorData.totalRatings} ratings</p>
+              <p className="profile-stat-desc">From {profile.instructorData.totalRatings} ratings</p>
             </article>
           </div>
 
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-5">
+          <section className="profile-section-card">
+            <div className="profile-section-header">
               <div>
-                <h2 className="text-lg font-bold text-[var(--ink)] m-0">Your Authored Courses</h2>
-                <p className="text-xs text-[var(--muted)] m-0 mt-0.5">Manage lessons, pricing, and curriculum publication.</p>
+                <h2>Your Authored Courses</h2>
+                <p>Manage lessons, pricing, and curriculum publication.</p>
               </div>
-              <Link href="/instructor/courses" className="button button-small button-primary text-xs">
-                Teaching Workspace ↗
+              <Link href="/instructor/courses" className="button button-small button-primary">
+                Teaching Workspace <span aria-hidden="true">↗</span>
               </Link>
             </div>
 
             {profile.instructorData.courses && profile.instructorData.courses.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="profile-courses-grid">
                 {profile.instructorData.courses.map((course) => (
-                  <div
-                    key={course.id}
-                    className="p-4 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] flex gap-4 items-center"
-                  >
+                  <div key={course.id} className="profile-course-item">
                     <div
-                      className="w-16 h-16 rounded-md bg-cover bg-center shrink-0 border border-[var(--line)]"
+                      className="profile-course-thumb"
                       style={{ backgroundImage: `url("${course.image}")` }}
                     />
-                    <div className="flex-1 min-w-0">
-                      <span className="text-[10px] font-bold text-[var(--purple)] uppercase">
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <span className="eyebrow" style={{ fontSize: "9px" }}>
                         {course.category} · {course.level}
                       </span>
-                      <h3 className="text-sm font-bold text-[var(--ink)] truncate m-0 mt-0.5">
-                        <Link href={`/courses/${course.slug}`} className="hover:underline">
+                      <h3 style={{ fontSize: "14px", fontWeight: "700", color: "var(--ink)", margin: "4px 0 0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <Link href={`/courses/${course.slug}`} style={{ color: "inherit", textDecoration: "none" }}>
                           {course.title}
                         </Link>
                       </h3>
-                      <div className="flex items-center justify-between text-xs text-[var(--muted)] mt-2">
+                      <div className="profile-course-meta">
                         <span>{course.lessonCount} lessons · {formatPrice(course.price)}</span>
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          course.published
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                            : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                        }`}>
+                        <span
+                          className="feedback-status-pill"
+                          style={{
+                            background: course.published ? "rgba(5, 150, 105, 0.12)" : "rgba(217, 119, 6, 0.12)",
+                            color: course.published ? "#047857" : "#b45309",
+                            border: course.published ? "1px solid rgba(5, 150, 105, 0.3)" : "1px solid rgba(217, 119, 6, 0.3)",
+                            padding: "2px 8px",
+                          }}
+                        >
                           {course.published ? "Published" : "Draft"}
                         </span>
                       </div>
@@ -682,7 +655,12 @@ export default function UserProfileView({ initialProfile }) {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[var(--muted)] m-0">No courses authored yet.</p>
+              <div className="feedback-auth-box">
+                <p style={{ margin: "0 0 12px" }}>No courses authored yet.</p>
+                <Link href="/instructor/courses" className="button button-small button-primary">
+                  Create Course <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
             )}
           </section>
         </div>
@@ -690,78 +668,72 @@ export default function UserProfileView({ initialProfile }) {
 
       {/* 3. ADMIN VIEW */}
       {profile.role === "admin" && profile.adminData && (
-        <div className="space-y-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Platform Users</span>
-              <div className="text-2xl font-bold text-[var(--ink)] mt-1.5">
+        <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
+          <div className="profile-stats-grid">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Platform Users</span>
+              <div className="profile-stat-num" style={{ color: "var(--purple)" }}>
                 {profile.adminData.totalUsers}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Registered accounts</p>
+              <p className="profile-stat-desc">Registered accounts</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Catalogue Courses</span>
-              <div className="text-2xl font-bold text-[var(--ink)] mt-1.5">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Catalogue Courses</span>
+              <div className="profile-stat-num" style={{ color: "var(--ink)" }}>
                 {profile.adminData.totalCourses}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Live & draft courses</p>
+              <p className="profile-stat-desc">Live & draft courses</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Platform Feedback</span>
-              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1.5">
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Platform Feedback</span>
+              <div className="profile-stat-num" style={{ color: "#2563eb" }}>
                 {profile.adminData.totalFeedback}
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">User suggestions & reports</p>
+              <p className="profile-stat-desc">User suggestions & reports</p>
             </article>
 
-            <article className="stat-card p-5 rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Account Security</span>
-              <div className="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1.5">
-                Admin
+            <article className="profile-stat-box">
+              <span className="profile-stat-label">Account Security</span>
+              <div className="profile-stat-num" style={{ color: "var(--purple-dark)" }}>
+                Protected
               </div>
-              <p className="text-[11px] text-[var(--muted)] m-0 mt-1">Role is locked</p>
+              <p className="profile-stat-desc">Admin privileges active</p>
             </article>
           </div>
 
-          <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-[var(--ink)] m-0 mb-4">Admin Management Console</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              <Link
-                href="/admin"
-                className="p-4 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-alt)] transition-all block group"
-              >
-                <span className="text-lg mb-1 block">▦</span>
-                <strong className="text-sm text-[var(--ink)] group-hover:text-[var(--purple)] block">Overview</strong>
-                <p className="text-xs text-[var(--muted)] m-0 mt-0.5">Platform statistics & metrics</p>
+          <section className="profile-section-card">
+            <div className="profile-section-header">
+              <div>
+                <h2>Admin Management Console</h2>
+                <p>Quick navigation to platform administration suites.</p>
+              </div>
+            </div>
+
+            <div className="profile-admin-grid">
+              <Link href="/admin" className="profile-admin-link">
+                <span style={{ fontSize: "20px" }}>▦</span>
+                <strong>Overview</strong>
+                <p>Platform statistics & metrics</p>
               </Link>
 
-              <Link
-                href="/admin/courses"
-                className="p-4 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-alt)] transition-all block group"
-              >
-                <span className="text-lg mb-1 block">◫</span>
-                <strong className="text-sm text-[var(--ink)] group-hover:text-[var(--purple)] block">Courses</strong>
-                <p className="text-xs text-[var(--muted)] m-0 mt-0.5">Manage curriculum & publishing</p>
+              <Link href="/admin/courses" className="profile-admin-link">
+                <span style={{ fontSize: "20px" }}>◫</span>
+                <strong>Courses</strong>
+                <p>Manage curriculum & publishing</p>
               </Link>
 
-              <Link
-                href="/admin/users"
-                className="p-4 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-alt)] transition-all block group"
-              >
-                <span className="text-lg mb-1 block">👥</span>
-                <strong className="text-sm text-[var(--ink)] group-hover:text-[var(--purple)] block">Users</strong>
-                <p className="text-xs text-[var(--muted)] m-0 mt-0.5">Account roles & permissions</p>
+              <Link href="/admin/users" className="profile-admin-link">
+                <span style={{ fontSize: "20px" }}>👥</span>
+                <strong>Users</strong>
+                <p>Account roles & permissions</p>
               </Link>
 
-              <Link
-                href="/admin/feedback"
-                className="p-4 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-alt)] transition-all block group"
-              >
-                <span className="text-lg mb-1 block">💬</span>
-                <strong className="text-sm text-[var(--ink)] group-hover:text-[var(--purple)] block">Feedback</strong>
-                <p className="text-xs text-[var(--muted)] m-0 mt-0.5">User feedback & bug reports</p>
+              <Link href="/admin/feedback" className="profile-admin-link">
+                <span style={{ fontSize: "20px" }}>💬</span>
+                <strong>Feedback</strong>
+                <p>User feedback & bug reports</p>
               </Link>
             </div>
           </section>
