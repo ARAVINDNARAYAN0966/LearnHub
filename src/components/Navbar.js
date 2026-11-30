@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
-import LogoutButton from "./LogoutButton";
+import NavUserMenu from "./NavUserMenu";
 import ThemeToggle from "./ThemeToggle";
 
 const links = [
@@ -127,27 +127,15 @@ export default function Navbar() {
                 >
                   My learning
                 </Link>
-                <Link
-                  className="nav-login inline-flex items-center gap-1.5"
-                  href="/profile"
-                  onClick={() => setMenuOpen(false)}
-                  title="My Profile"
-                >
-                  {currentUser.avatarUrl ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={currentUser.avatarUrl}
-                      alt={currentUser.name || "Profile"}
-                      className="w-5 h-5 rounded-full object-cover inline-block"
-                    />
-                  ) : (
-                    <span className="w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold inline-flex items-center justify-center">
-                      {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
-                    </span>
-                  )}
-                  <span>Profile</span>
-                </Link>
-                <LogoutButton />
+                <NavUserMenu
+                  currentUser={currentUser}
+                  onNavigate={() => setMenuOpen(false)}
+                />
+                <NavUserMenu
+                  currentUser={currentUser}
+                  onNavigate={() => setMenuOpen(false)}
+                  isMobileDrawer
+                />
               </>
             ) : (
               <>
@@ -170,6 +158,13 @@ export default function Navbar() {
           </div>
         </div>
         <div className="nav-tools">
+          {currentUser && (
+            <NavUserMenu
+              currentUser={currentUser}
+              onNavigate={() => setMenuOpen(false)}
+              className="nav-mobile-avatar"
+            />
+          )}
           <ThemeToggle />
           <button
             type="button"

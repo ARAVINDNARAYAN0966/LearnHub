@@ -2,10 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 export default function UserProfileView({ initialProfile }) {
+  const searchParams = useSearchParams();
+  const isEditRequested = searchParams?.get("edit") === "true";
+  const [editingOverride, setEditingOverride] = useState(null);
+  const isEditing =
+    editingOverride !== null ? editingOverride : isEditRequested;
+
   const [profile, setProfile] = useState(initialProfile);
-  const [isEditing, setIsEditing] = useState(false);
+
   const [formData, setFormData] = useState({
     name: profile.name || "",
     headline: profile.headline || "",
@@ -68,7 +75,8 @@ export default function UserProfileView({ initialProfile }) {
         ...data.profile,
       }));
       setSuccess("Profile updated successfully!");
-      setIsEditing(false);
+      setEditingOverride(false);
+      window.dispatchEvent(new Event("learnhub:auth-changed"));
     } catch (err) {
       setError(err.message || "Failed to update profile.");
     } finally {
@@ -121,7 +129,7 @@ export default function UserProfileView({ initialProfile }) {
                 </p>
               ) : null}
               <div className="profile-user-meta">
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontFamily: "var(--font-geist-mono, monospace)" }}>
+                <span style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: "4px", wordBreak: "break-all", fontFamily: "var(--font-geist-mono, monospace)" }}>
                   ✉ {profile.email} <span className="profile-readonly-tag">Read-only</span>
                 </span>
                 <span>•</span>
@@ -141,7 +149,7 @@ export default function UserProfileView({ initialProfile }) {
               type="button"
               className={`button button-small ${isEditing ? "button-outline" : "button-primary"}`}
               onClick={() => {
-                setIsEditing(!isEditing);
+                setEditingOverride(!isEditing);
                 setError("");
                 setSuccess("");
               }}
@@ -364,7 +372,7 @@ export default function UserProfileView({ initialProfile }) {
               <button
                 type="button"
                 className="button button-small button-outline"
-                onClick={() => setIsEditing(false)}
+                onClick={() => setEditingOverride(false)}
                 disabled={isSaving}
               >
                 Cancel
