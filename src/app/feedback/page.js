@@ -6,7 +6,7 @@ import Feedback from "../../models/Feedback";
 import FeedbackFacilityView from "../../components/FeedbackFacilityView";
 
 export const metadata = {
-  title: "Platform Feedback | LearnHub",
+  title: "Platform Feedback",
   description: "Share your thoughts, report issues, and help improve LearnHub.",
 };
 

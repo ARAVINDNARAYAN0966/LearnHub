@@ -15,7 +15,6 @@ function getInitials(name) {
 export default function NavUserMenu({
   currentUser,
   onNavigate,
-  isMobileDrawer = false,
   className = "",
 }) {
   const router = useRouter();
@@ -53,7 +52,7 @@ export default function NavUserMenu({
     };
   }, [isOpen]);
 
-  // Keyboard navigation
+  // Keyboard navigation & accessibility
   const handleKeyDown = (e) => {
     if (!isOpen) {
       if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
@@ -121,120 +120,6 @@ export default function NavUserMenu({
       ? "Instructor"
       : "Student";
 
-  // Dedicated Mobile Drawer Card Layout (inside hamburger menu)
-  if (isMobileDrawer) {
-    return (
-      <div className="nav-mobile-user-section">
-        <div className="nav-mobile-user-card">
-          <div className="nav-mobile-user-avatar">
-            {showImage ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={currentUser.avatarUrl}
-                alt={currentUser.name || "User avatar"}
-                className="nav-avatar-img"
-                onError={() => setFailedAvatarUrl(currentUser.avatarUrl)}
-              />
-            ) : (
-              <span className="nav-avatar-fallback">{initials}</span>
-            )}
-            <span
-              className={`nav-avatar-role-dot role-dot-${role}`}
-              title={`Role: ${roleLabel}`}
-            />
-          </div>
-          <div className="nav-mobile-user-info">
-            <strong className="nav-mobile-user-name">
-              {currentUser.name || "Learner"}
-            </strong>
-            <span className="nav-mobile-user-email">{currentUser.email}</span>
-            <span className={`nav-role-pill badge-role-${role}`}>
-              {roleLabel}
-            </span>
-          </div>
-        </div>
-
-        <div className="nav-mobile-user-links">
-          <Link
-            href="/profile"
-            className="nav-mobile-user-link"
-            onClick={() => onNavigate && onNavigate()}
-          >
-            <svg
-              className="nav-user-dropdown-icon"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
-            <span>My Profile</span>
-          </Link>
-
-          <Link
-            href="/profile?edit=true"
-            className="nav-mobile-user-link"
-            onClick={() => onNavigate && onNavigate()}
-          >
-            <svg
-              className="nav-user-dropdown-icon"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-            </svg>
-            <span>Edit Profile</span>
-          </Link>
-
-          <button
-            type="button"
-            className="nav-mobile-user-link nav-mobile-user-logout"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-          >
-            <svg
-              className="nav-user-dropdown-icon"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-            <span>{isLoggingOut ? "Signing out..." : "Log out"}</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const buttonId = className?.includes("nav-mobile-avatar")
-    ? "nav-mobile-user-menu-button"
-    : "nav-desktop-user-menu-button";
-
-  // Interactive Circular Avatar Button with Dropdown (Desktop / Top Header)
   return (
     <div
       ref={containerRef}
@@ -244,7 +129,7 @@ export default function NavUserMenu({
       <button
         ref={buttonRef}
         type="button"
-        id={buttonId}
+        id="nav-user-avatar-button"
         className="nav-avatar-btn"
         aria-label={`${currentUser.name || "User"} account menu`}
         aria-haspopup="menu"
@@ -252,21 +137,29 @@ export default function NavUserMenu({
         onClick={() => setIsOpen((prev) => !prev)}
         title={`${currentUser.name || "User"} (${roleLabel})`}
       >
-        {showImage ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={currentUser.avatarUrl}
-            alt={currentUser.name || "Profile"}
-            className="nav-avatar-img"
-            onError={() => setFailedAvatarUrl(currentUser.avatarUrl)}
+        <span className="nav-avatar-circle">
+          {showImage ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={currentUser.avatarUrl}
+              alt={currentUser.name || "Profile avatar"}
+              className="nav-avatar-img"
+              onError={() => setFailedAvatarUrl(currentUser.avatarUrl)}
+            />
+          ) : (
+            <span className="nav-avatar-fallback">{initials}</span>
+          )}
+          <span
+            className={`nav-avatar-role-dot role-dot-${role}`}
+            aria-hidden="true"
           />
-        ) : (
-          <span className="nav-avatar-fallback">{initials}</span>
-        )}
-        <span
-          className={`nav-avatar-role-dot role-dot-${role}`}
-          aria-hidden="true"
-        />
+        </span>
+        <span className="nav-avatar-mobile-label">
+          <strong className="nav-avatar-mobile-name">{currentUser.name || "Account"}</strong>
+          <span className="nav-avatar-mobile-caret" aria-hidden="true">
+            {isOpen ? "▲" : "▼"}
+          </span>
+        </span>
       </button>
 
       {isOpen && (
@@ -274,10 +167,10 @@ export default function NavUserMenu({
           ref={menuRef}
           className="nav-user-dropdown"
           role="menu"
-          aria-labelledby={buttonId}
+          aria-labelledby="nav-user-avatar-button"
           tabIndex={-1}
         >
-          {/* Header Card */}
+          {/* User Info Header */}
           <div className="nav-user-dropdown-header">
             <div className="nav-user-dropdown-avatar">
               {showImage ? (
@@ -300,7 +193,7 @@ export default function NavUserMenu({
             </div>
           </div>
 
-          {/* Menu Items */}
+          {/* Menu Items - Flex Column Layout (each occupying its own row) */}
           <div className="nav-user-dropdown-menu">
             <Link
               href="/profile"

@@ -131,11 +131,6 @@ export default function Navbar() {
                   currentUser={currentUser}
                   onNavigate={() => setMenuOpen(false)}
                 />
-                <NavUserMenu
-                  currentUser={currentUser}
-                  onNavigate={() => setMenuOpen(false)}
-                  isMobileDrawer
-                />
               </>
             ) : (
               <>
@@ -158,13 +153,6 @@ export default function Navbar() {
           </div>
         </div>
         <div className="nav-tools">
-          {currentUser && (
-            <NavUserMenu
-              currentUser={currentUser}
-              onNavigate={() => setMenuOpen(false)}
-              className="nav-mobile-avatar"
-            />
-          )}
           <ThemeToggle />
           <button
             type="button"

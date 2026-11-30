@@ -6,7 +6,7 @@ import { getUserProfile } from "../../lib/profile-data";
 import UserProfileView from "../../components/UserProfileView";
 
 export const metadata = {
-  title: "My Profile | LearnHub",
+  title: "My Profile",
   description: "View and manage your LearnHub profile, learning progress, certificates, and reviews.",
 };
 
